@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Intelligent Energy Efficiency Assessment and Carbon Reduction Framework
 
 A machine-learning energy assessment project using the Appliances Energy Prediction dataset. The application includes the existing trained Linear Regression model, a FastAPI service, an interactive multi-view dashboard, account registration/login/logout, and per-user prediction history.
@@ -101,3 +102,7 @@ Run the tests with `python -m unittest src.test_models -v`.
 ## Dataset and research material
 
 The original dataset, exploratory notebook, project results and paper draft are retained in the repository. Run `pip install -r requirements-dev.txt` and then `python docs/generate_final_outputs.py` to build the Word paper and PowerPoint deck. The repository archive supplied for this upgrade did not contain the `random_forest_lag_model.pkl` file mentioned in the previous test script/README tree; the current application therefore continues to use the supplied Linear Regression model and does not fabricate a missing model.
+=======
+# intelligent-energy-efficiency
+
+>>>>>>> dc2c3cd578f054ed5b296ee9780e27bfc8544705
