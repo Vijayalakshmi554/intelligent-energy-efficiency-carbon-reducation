@@ -1,108 +1,161 @@
-<<<<<<< HEAD
 # Intelligent Energy Efficiency Assessment and Carbon Reduction Framework
 
-A machine-learning energy assessment project using the Appliances Energy Prediction dataset. The application includes the existing trained Linear Regression model, a FastAPI service, an interactive multi-view dashboard, account registration/login/logout, and per-user prediction history.
+A machine-learning-based energy assessment project using the Appliances Energy Prediction dataset. The application includes a trained Linear Regression model, a FastAPI backend, an interactive dashboard, user authentication, and individual prediction history.
 
 ## Features
 
-- Account registration and login with salted PBKDF2 password hashing.
-- Session tokens stored server-side; logout revokes the current session.
-- Overview dashboard with historical dataset KPIs, recent readings and charts.
-- Energy prediction using the existing `models/linear_regression_model.pkl` model.
-- Project-defined efficiency classification and anomaly flagging.
-- Estimated CO₂ using the project's configured factor of 0.710 kg CO₂/kWh.
-- Analytics view and CSV export of the latest assessment records.
-- Carbon intelligence guidance and account-specific prediction history.
+- User registration, login, and logout.
+- Password hashing using PBKDF2.
+- Overview dashboard with historical energy consumption data and charts.
+- Energy prediction using a trained Linear Regression model.
+- Energy efficiency classification and anomaly detection.
+- Estimated CO₂ emission calculation.
+- Analytics dashboard and CSV export.
+- Carbon reduction recommendations.
+- User-specific prediction history.
 
-## Project structure
+## Technology Stack
+
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Python, FastAPI
+- **Machine Learning:** Scikit-learn, Linear Regression
+- **Database:** SQLite
+- **Data Analysis:** Pandas, NumPy, Jupyter Notebook
+
+## Project Structure
 
 ```text
 intelligent-energy-efficiency/
-├── dashboard/                 # HTML, CSS and JavaScript frontend
-├── data/                      # Dataset and runtime SQLite database
-├── docs/                      # Paper draft and script that builds the Word/PowerPoint versions
-├── models/                    # Trained Linear Regression model
-├── notebooks/                 # EDA notebook
-├── results/                   # Assessment CSV and charts
-├── src/main.py                # FastAPI backend, auth and ML inference
-├── requirements.txt           # Runtime dependencies
-└── requirements-dev.txt       # Notebook and document-generation extras
+├── dashboard/       # HTML, CSS and JavaScript frontend
+├── data/            # Dataset and runtime database
+├── docs/            # Research paper and document-generation script
+├── models/          # Trained machine learning model
+├── notebooks/       # Exploratory data analysis
+├── results/         # Assessment results and charts
+├── src/             # FastAPI backend and model inference
+├── requirements.txt
+├── requirements-dev.txt
+├── run.bat
+└── README.md
 ```
 
-## Setup (Windows PowerShell)
+## Installation and Setup
 
-Run commands from the project root (the folder containing `requirements.txt`):
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Vijayalakshmi554/intelligent-energy-efficiency-carbon-reducation.git
+cd intelligent-energy-efficiency-carbon-reducation
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the environment
+
+Windows PowerShell:
 
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
 ```
 
-## Start the application (one command)
+### 4. Install dependencies
 
-The backend now serves the dashboard itself, so only one server is needed.
+```bash
+python -m pip install -r requirements.txt
+```
 
-- **Windows:** double-click `run.bat` (or run `python -m uvicorn src.main:app --port 8000` after installing requirements).
-- **macOS/Linux:** `./run.sh`
+## Run the Application
 
-Then open <http://127.0.0.1:8000/dashboard/>. API docs: <http://127.0.0.1:8000/docs>.
+Start the FastAPI application from the project root:
 
-### Use it on your phone or tablet
-1. Connect the phone to the **same Wi-Fi** as your computer.
-2. Start the project with **`run-phone.bat`** (Windows) or **`./run-phone.sh`** (Mac/Linux).
-3. The window prints a line like `On your phone: http://192.168.x.x:8000/dashboard/`. Open that address in the phone's browser.
-4. If Windows asks about the firewall, choose **Allow** for private networks.
+```bash
+python -m uvicorn src.main:app --host 127.0.0.1 --port 8000
+```
 
-The dashboard is responsive: on a phone the menu becomes a swipeable bar, and the members list turns into cards. Use `run.sh` / `run.bat` when you only need the computer (they listen on this computer only, which is safer on shared Wi-Fi).
+Open the following URLs:
 
-## How to use the dashboard
+- **Dashboard:** http://127.0.0.1:8000/dashboard/
+- **API Documentation:** http://127.0.0.1:8000/docs
+- **Health Check:** http://127.0.0.1:8000/health
 
-1. **Overview** - click **Run an energy prediction**.
-2. **Energy prediction** - enter values and click **Generate prediction**.
-3. **Analytics & reports** - see predicted energy, CO2, efficiency status and recommendation.
+The FastAPI backend serves the dashboard, so only one server is required.
 
-Create an account on first use (stored locally in `data/energy_portal.db`, which is created automatically on first start).
+## How to Use
 
+1. Register a new account or log in.
+2. Open the overview dashboard.
+3. Navigate to the energy prediction section.
+4. Enter the required input values.
+5. Generate an energy consumption prediction.
+6. View the predicted energy, CO₂ estimate, efficiency status, and recommendations.
+7. Explore analytics and prediction history.
 
-**Members & devices.** *Profile & settings* shows how many members are registered, who is active now, who logged in before, each member's email, and the device they use (phone, tablet or laptop/desktop, with browser and OS). A member counts as active while their dashboard has checked in within the last 5 minutes. Data comes from the `/members` endpoint and the `login_activity` table.
+## Model and Assessment Details
 
-## Authentication and data
+The application uses the trained Linear Regression model stored at:
 
-User accounts, password hashes, active sessions and prediction history are stored in `data/energy_portal.db`, which is created automatically on first backend startup. Passwords are not stored in plain text. Sessions expire after seven days and logout revokes the session. Prediction history is scoped to the signed-in account. Historical dataset summary endpoints remain available for the project dashboard; individual predictions are saved when the request includes a valid session token.
+`models/linear_regression_model.pkl`
 
-For a public deployment, set a strong secret/configuration, use HTTPS, restrict CORS to the deployed frontend origin, and add rate limiting and account recovery. The included setup is intended for a local academic demonstration, not production deployment.
+Each prediction represents appliance energy consumption in Wh for a 10-minute interval, matching the dataset's `Appliances` column.
 
-## Model notes
+### Assessment Rules
 
-The existing Linear Regression model is loaded from `models/linear_regression_model.pkl`. The API preserves the original `/predict`, `/summary`, `/latest`, `/health` and `/` routes, and adds `/auth/register`, `/auth/login`, `/auth/me`, `/auth/logout` and `/history`.
-
-The configured efficiency boundaries (50 Wh and 100 Wh), anomaly threshold (175 Wh), and carbon factor (0.710 kg CO₂/kWh) are project assumptions, not universal standards. Model predictions are estimates, not direct meter readings.
-
-## Assessment rules (single source of truth in `src/main.py`)
-
-Each prediction is appliance energy in Wh for one 10-minute interval, the same unit as the dataset's `Appliances` column.
-
-| Status | Rule |
+| Category | Condition |
 |---|---|
-| Efficient | predicted energy ≤ 50 Wh (dataset 25th percentile) |
-| Normal | 50 Wh < predicted energy ≤ 100 Wh (dataset 75th percentile) |
-| High | predicted energy > 100 Wh |
-| Anomaly flag | predicted energy > 175 Wh |
+| Efficient | Predicted energy ≤ 50 Wh |
+| Normal | 50 Wh < predicted energy ≤ 100 Wh |
+| High | Predicted energy > 100 Wh |
+| Anomaly | Predicted energy > 175 Wh |
 
-- Energy (kWh) = Wh ÷ 1000; Estimated CO₂ (kg) = kWh × 0.710.
-- The same functions classify live predictions and the dataset summary, and `/config` exposes the thresholds to the dashboard.
-- Recommendations are generated from the predicted energy, CO₂, status, anomaly flag and the inputs that push the estimate up most (lighting, room temperatures and humidity, evening peak, weekend). Inputs outside the training data range are flagged.
-- The prediction form opens with the dataset's median (typical) conditions, which predict about 79.8 Wh (Normal). Example: set T3 to 21 for Efficient (about 48.8 Wh), or lighting to 20 Wh for High (about 120.9 Wh).
-- Weekend status follows the day of week (0 = Monday … 6 = Sunday; 5 and 6 are weekend), as in training.
+**CO₂ calculation:**
 
-Run the tests with `python -m unittest src.test_models -v`.
+- Energy (kWh) = Energy (Wh) / 1000
+- Estimated CO₂ (kg) = Energy (kWh) × 0.710
 
-## Dataset and research material
+The efficiency boundaries, anomaly threshold, and carbon emission factor are project-defined assumptions, not universal standards. Predictions are estimates, not direct meter readings.
 
-The original dataset, exploratory notebook, project results and paper draft are retained in the repository. Run `pip install -r requirements-dev.txt` and then `python docs/generate_final_outputs.py` to build the Word paper and PowerPoint deck. The repository archive supplied for this upgrade did not contain the `random_forest_lag_model.pkl` file mentioned in the previous test script/README tree; the current application therefore continues to use the supplied Linear Regression model and does not fabricate a missing model.
-=======
-# intelligent-energy-efficiency
+## Authentication and Data Storage
 
->>>>>>> dc2c3cd578f054ed5b296ee9780e27bfc8544705
+The application stores user accounts, password hashes, sessions, and prediction history in:
+
+`data/energy_portal.db`
+
+The database is created automatically when the backend starts. Passwords are not stored in plain text. Prediction history is associated with the signed-in user.
+
+## Run Tests
+
+```bash
+python -m unittest src.test_models -v
+```
+
+## Research and Project Materials
+
+The repository includes:
+
+- Original energy consumption dataset
+- Exploratory data analysis notebook
+- Model assessment results
+- Visualization charts
+- Conference paper draft
+
+To install development dependencies and generate the research documents:
+
+```bash
+pip install -r requirements-dev.txt
+python docs/generate_final_outputs.py
+```
+
+## Future Scope
+
+- Integration with additional machine learning models.
+- Improved energy efficiency recommendations.
+- More detailed carbon emission analysis.
+- Cloud deployment and persistent database storage.
+
+## Project Purpose
+
+The objective of this project is to assess household appliance energy consumption, identify inefficient usage patterns, estimate associated carbon emissions, and provide recommendations that support energy efficiency and carbon reduction.
